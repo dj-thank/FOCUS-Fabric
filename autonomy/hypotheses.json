@@ -32,7 +32,7 @@
     },
     {
       "id": "H005-robust-forward-influence",
-      "status": "pending",
+      "status": "rejected",
       "title": "Split-robust forward-influence scoring improves hybrid residual selection at matched active bytes",
       "rationale": "Test whether ranking exact residual tokens from fitting queries with upper-tail value-output influence plus token-removal log-normalizer influence, instead of changing only max-versus-mean aggregation, reduces in-distribution output NMSE on unseen queries without changing exact slots or active bytes.",
       "controls": [
@@ -52,7 +52,23 @@
         "min_effect_relative": 1e-6,
         "min_effect_cases": 2
       },
-      "allowed_files": ["src/focus_fabric/codecs.py", "tests/"]
+      "allowed_files": ["src/focus_fabric/codecs.py", "tests/"],
+      "result": {
+        "decision_contract": "paired_holdout_v2",
+        "reason": "case_regression",
+        "fixed_benchmark_baseline_metric": 5.1179438742110506e-5,
+        "fixed_benchmark_candidate_metric": 2.4309185391757637e-5,
+        "fixed_benchmark_relative_improvement": 0.5250204771832324,
+        "matched_active_bytes": 8584,
+        "paired_holdout_aggregate_relative_change": 0.0036658671702319927,
+        "max_case_relative_change": 0.029176974790262433,
+        "changed_cases": 4,
+        "required_changed_cases": 2,
+        "baseline_safety_passed": true,
+        "candidate_safety_passed": true,
+        "promoted": false,
+        "evidence": "docs/CODEX_AUTONOMY.md#latest-local-validation"
+      }
     },
     {
       "id": "H002-sleep-consolidation",

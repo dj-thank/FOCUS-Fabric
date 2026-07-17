@@ -17,7 +17,7 @@ The safe default is:
 
 ## Current executable scope
 
-`H005-robust-forward-influence` is the only pending live-executable hypothesis. It follows the rejected H001 result with a new mechanism and a fresh preregistration: residual-token ranking may use only fitting queries and must combine upper-tail value-output influence with token-removal log-normalizer influence. Its promotion contract is explicit:
+There is currently no pending live-executable hypothesis. `H005-robust-forward-influence` is closed as `rejected`: it tested residual-token ranking that used fitting queries only and combined upper-tail value-output influence with token-removal log-normalizer influence. Its promotion contract required:
 
 - primary metric: in-distribution `output_nmse`;
 - at least 5% relative improvement;
@@ -31,7 +31,7 @@ The safe default is:
 - the paired randomized holdout has a measurable effect in at least two cases;
 - neither the aggregate nor any paired case exceeds its preregistered 2% regression bound.
 
-H001 is closed as `rejected`: its fixed benchmark improved, but the version-2 paired holdout found no measurable effect. H002-H004 remain useful preregistrations, but preflight blocks live execution until each has a dedicated evaluator. They are not silently judged with H005's metric.
+H001 is closed as `rejected`: its fixed benchmark improved, but the version-2 paired holdout found no measurable effect. H005 is also closed: its fixed benchmark improved, but one fresh paired case exceeded the preregistered per-case regression ceiling. H002-H004 remain useful preregistrations, but preflight blocks live execution until each has a dedicated evaluator. They are not silently judged with H005's metric. A new experiment requires a new identifier and preregistration; H001 and H005 must not be retried under their old contracts.
 
 ## Why the runner bootstraps Codex explicitly
 
@@ -62,26 +62,26 @@ The last-message JSON and raw JSONL stream are stored below ignored `autonomy/st
 
 ## Windows commands
 
-Run from the repository root in PowerShell:
+There is no runnable live hypothesis at this revision. The commands below are a template for a newly preregistered, pending hypothesis; replace `HXXX-new-hypothesis` only after its evaluator, controls, falsifier, and holdout policy are committed:
 
 ```powershell
 # 1. Verify CLI version, login, model catalog, venv, Git state, profiles, and evaluator.
-.\scripts\autonomy\run_cycle.cmd --mode preflight --hypothesis H005-robust-forward-influence
+.\scripts\autonomy\run_cycle.cmd --mode preflight --hypothesis HXXX-new-hypothesis
 
 # 2. Render the exact isolated plan without invoking an agent.
-.\scripts\autonomy\run_cycle.cmd --mode dry-run --hypothesis H005-robust-forward-influence
+.\scripts\autonomy\run_cycle.cmd --mode dry-run --hypothesis HXXX-new-hypothesis
 
-# 3. Run H005 once in a separate worktree. No commit or merge is made.
-.\scripts\autonomy\run_cycle.cmd --mode execute --hypothesis H005-robust-forward-influence
+# 3. Run the new hypothesis once in a separate worktree. No commit or merge is made.
+.\scripts\autonomy\run_cycle.cmd --mode execute --hypothesis HXXX-new-hypothesis
 
 # 4. Optional: permit commit + ff-only merge only after every gate passes.
-.\scripts\autonomy\run_cycle.cmd --mode execute --hypothesis H005-robust-forward-influence --auto-promote
+.\scripts\autonomy\run_cycle.cmd --mode execute --hypothesis HXXX-new-hypothesis --auto-promote
 ```
 
 If preflight reports that Codex is not authenticated for the current Windows user, run the current Codex CLI's device login once, then repeat preflight:
 
 ```powershell
-$Preflight = .\scripts\autonomy\run_cycle.cmd --mode preflight --hypothesis H005-robust-forward-influence | ConvertFrom-Json
+$Preflight = .\scripts\autonomy\run_cycle.cmd --mode preflight --hypothesis HXXX-new-hypothesis | ConvertFrom-Json
 $Codex = $Preflight.codex.path
 & $Codex login --device-auth
 ```
@@ -112,7 +112,13 @@ The Windows cycle started at `2026-07-16T19:48:47Z` completed all six required s
 
 That run is retained as an operational validation and a negative scientific result, not as new release evidence. Its version-1 decision called the candidate accepted because the fixed primary benchmark improved at matched bytes. Independent review found that the added test exercised forced exact fallback rather than the changed approximate routing, while the four paired holdout objectives changed by only `4.2004866e-10` in aggregate and by at most `1.7293130e-9` per case. Re-evaluation under the now-preregistered version-2 paired policy reports `effect_detected=false`, `changed_cases=0`, and rejection reason `insensitive`. The uncommitted candidate remains isolated for audit and is not eligible for promotion under the current contract.
 
-`autonomy/hypotheses.json` therefore records H001 as `rejected`. H005 is a separate preregistration: it tests upper-tail output influence plus token-removal log-normalizer influence using fitting queries only, and strengthens the fresh paired holdout to eight cases with measurable effects required in at least two.
+`autonomy/hypotheses.json` therefore records H001 as `rejected`. H005 was a separate preregistration: it tested upper-tail output influence plus token-removal log-normalizer influence using fitting queries only, and strengthened the fresh paired holdout to eight cases with measurable effects required in at least two.
+
+The H005 Windows cycle started at `2026-07-17T15:48:14Z` and completed all six required specialist roles with observed `gpt-5.6-luna` runtimes. Candidate gates reported 111 passed / 3 skipped; trusted-root tests reported 107 passed / 1 skipped; syntax, claim validation, drift, forced exact fallback, and invalid-output checks passed. The fixed benchmark improved in-distribution output NMSE from `5.1179438742e-05` to `2.4309185392e-05` (52.5020%) at exactly 8,584 active bytes.
+
+The post-hoc eight-case paired holdout rejected that candidate. Aggregate objective changed from `0.0065318252` to `0.0065557700` (+0.3666%), while case 7 changed from `0.0060664814` to `0.0062434830` (+2.9177%), exceeding the preregistered 2% per-case ceiling. Four cases had measurable changes, satisfying the minimum-effect count, and both baseline and candidate safety flags passed; the sole rejection reason was `case_regression`. In the failing case the selected first-head codec changed from `gaussian_c4_r4` to `hybrid_gaussian_c4_r4_e2`, increasing active ratio from `0.14973958` to `0.15494792`. No commit, merge, push, tag, or release occurred, and the rejected candidate remains isolated for audit.
+
+Independent code review found an additional reason not to salvage that implementation: clamping a nearly-one attention probability before applying its token-removal identity can severely understate removal influence for a finite multi-token saturated trace. The candidate's singleton finite-value test did not cover that case, and its new compaction/fallback assertions did not force the changed Hybrid route. Any future experiment must use a new mechanism and fresh holdout rather than tuning or retrying H005.
 
 A later H001 execution attempt on `2026-07-17` stopped before candidate implementation because the selected root model reported capacity exhaustion. It produced no candidate code, benchmark, or holdout and did not reopen or change the H001 scientific decision. The failed worktree and parent report remain local for operational audit.
 
