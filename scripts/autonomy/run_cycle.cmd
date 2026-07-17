@@ -10,7 +10,7 @@ if not exist "%FOCUS_PYTHON%" (
 
 pushd "%FOCUS_ROOT%"
 if "%~1"=="" (
-  "%FOCUS_PYTHON%" scripts\autonomy\run_codex_loop.py --mode preflight --hypothesis H001-forward-influence-routing
+  "%FOCUS_PYTHON%" scripts\autonomy\run_codex_loop.py --mode preflight --hypothesis H005-robust-forward-influence
 ) else (
   "%FOCUS_PYTHON%" scripts\autonomy\run_codex_loop.py %*
 )

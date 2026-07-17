@@ -34,6 +34,41 @@ def load_hook_recorder():
     return module
 
 
+def test_hypothesis_backlog_closes_h001_and_queues_a_fresh_evaluable_contract() -> None:
+    runner = load_runner()
+    document, hypotheses = runner.load_hypotheses(ROOT / "autonomy/hypotheses.json")
+    raw_by_id = {item["id"]: item for item in document["hypotheses"]}
+    by_id = {item.identifier: item for item in hypotheses}
+
+    h001 = raw_by_id["H001-forward-influence-routing"]
+    assert h001["status"] == "rejected"
+    assert h001["result"]["decision_contract"] == "paired_holdout_v2"
+    assert h001["result"]["reason"] == "insensitive"
+    assert h001["result"]["changed_cases"] == 0
+
+    pending = [item for item in hypotheses if item.status == "pending"]
+    assert pending[0].identifier == "H005-robust-forward-influence"
+    h005 = by_id["H005-robust-forward-influence"]
+    assert h005.evaluator in runner.SUPPORTED_EVALUATORS
+    assert h005.allowed_files == ("src/focus_fabric/codecs.py", "tests/")
+    assert h005.holdout_policy.cases == 8
+    assert h005.holdout_policy.min_effect_cases == 2
+    assert any("remain disjoint" in control for control in h005.controls)
+    assert any("forced exact fallback" in control for control in h005.controls)
+
+    default_contract = "H005-robust-forward-influence"
+    assert default_contract in (ROOT / "scripts/autonomy/run_cycle.cmd").read_text(
+        encoding="utf-8"
+    )
+    assert default_contract in (ROOT / "scripts/autonomy/run_cycle.ps1").read_text(
+        encoding="utf-8"
+    )
+    assert default_contract in (ROOT / "Makefile").read_text(encoding="utf-8")
+    autonomy_doc = (ROOT / "docs/CODEX_AUTONOMY.md").read_text(encoding="utf-8")
+    assert "preregistered `min_effect_cases`" in autonomy_doc
+    assert "applying the H001 primary-metric contract" not in autonomy_doc
+
+
 def write_subagent_session(
     path: Path,
     *,

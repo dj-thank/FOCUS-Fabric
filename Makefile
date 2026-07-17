@@ -35,13 +35,13 @@ holdout:
 	$(PYTHON) scripts/autonomy/holdout_evaluator.py --source src --seed 17072026 --cases 3 --output results/holdout_selftest.json
 
 autonomy-preflight:
-	$(PYTHON) scripts/autonomy/run_codex_loop.py --mode preflight --hypothesis H001-forward-influence-routing
+	$(PYTHON) scripts/autonomy/run_codex_loop.py --mode preflight --hypothesis H005-robust-forward-influence
 
 autonomy-dry-run:
-	$(PYTHON) scripts/autonomy/run_codex_loop.py --mode dry-run --hypothesis H001-forward-influence-routing
+	$(PYTHON) scripts/autonomy/run_codex_loop.py --mode dry-run --hypothesis H005-robust-forward-influence
 
 autonomy-execute:
-	$(PYTHON) scripts/autonomy/run_codex_loop.py --mode execute --hypothesis H001-forward-influence-routing
+	$(PYTHON) scripts/autonomy/run_codex_loop.py --mode execute --hypothesis H005-robust-forward-influence
 
 build:
 	$(PYTHON) scripts/release/build_distributions.py --output-dir dist --replace
