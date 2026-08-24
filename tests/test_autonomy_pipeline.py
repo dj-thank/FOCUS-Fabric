@@ -83,6 +83,34 @@ def test_hypothesis_backlog_closes_h001_and_h005_without_queuing_a_retry() -> No
     assert "applying the H001 primary-metric contract" not in autonomy_doc
 
 
+def test_h005_public_metrics_are_claim_ledger_bound() -> None:
+    document = json.loads((ROOT / "docs/CLAIMS_LEDGER.json").read_text(encoding="utf-8"))
+    h005_claims = {
+        claim["metric_pointer"]: claim
+        for claim in document["claims"]
+        if claim["artifact"] == "autonomy/hypotheses.json"
+    }
+    required_pointers = {
+        "/hypotheses/1/result/fixed_benchmark_baseline_metric",
+        "/hypotheses/1/result/fixed_benchmark_candidate_metric",
+        "/hypotheses/1/result/fixed_benchmark_relative_improvement",
+        "/hypotheses/1/result/matched_active_bytes",
+        "/hypotheses/1/result/paired_holdout_aggregate_relative_change",
+        "/hypotheses/1/result/max_case_relative_change",
+        "/hypotheses/1/result/changed_cases",
+        "/hypotheses/1/result/required_changed_cases",
+    }
+    assert required_pointers <= h005_claims.keys()
+    for pointer in required_pointers:
+        claim = h005_claims[pointer]
+        assert claim["sha256"]
+        assert claim["allowed_wording"]
+        assert claim["provenance"]["command"].endswith(
+            "--hypothesis H005-robust-forward-influence"
+        )
+        assert "not release" in claim["provenance"]["scope"]
+
+
 def write_subagent_session(
     path: Path,
     *,

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of": "2026-07-14",
+  "as_of": "2026-08-24",
   "policy": "Every quantitative public statement must match one of the allowed wordings or be more narrowly qualified, and its artifact digest must match.",
   "claims": [
     {
@@ -352,6 +352,139 @@
         "Across the retained randomized suite, invalid codec outputs are zero."
       ],
       "status": "measured"
+    },
+    {
+      "id": "C031",
+      "artifact": "autonomy/hypotheses.json",
+      "sha256": "6448d6ab7197f95d1632305d4cf4f86e0055f087f1ad729c515070b6fb0b0be6",
+      "metric_pointer": "/hypotheses/1/result/fixed_benchmark_baseline_metric",
+      "value": 5.1179438742110506e-05,
+      "allowed_wording": [
+        "In the local H005 cycle, fixed-benchmark baseline output NMSE was 5.1179438742e-05."
+      ],
+      "status": "measured",
+      "tolerance": 1e-15,
+      "provenance": {
+        "command": ".\\scripts\\autonomy\\run_cycle.cmd --mode execute --hypothesis H005-robust-forward-influence",
+        "environment": "2026-07-17 Windows local operator cycle",
+        "scope": "local negative-result evidence; not release or production evidence"
+      }
+    },
+    {
+      "id": "C032",
+      "artifact": "autonomy/hypotheses.json",
+      "sha256": "6448d6ab7197f95d1632305d4cf4f86e0055f087f1ad729c515070b6fb0b0be6",
+      "metric_pointer": "/hypotheses/1/result/fixed_benchmark_candidate_metric",
+      "value": 2.4309185391757637e-05,
+      "allowed_wording": [
+        "In the local H005 cycle, fixed-benchmark candidate output NMSE was 2.4309185392e-05."
+      ],
+      "status": "measured",
+      "tolerance": 1e-15,
+      "provenance": {
+        "command": ".\\scripts\\autonomy\\run_cycle.cmd --mode execute --hypothesis H005-robust-forward-influence",
+        "environment": "2026-07-17 Windows local operator cycle",
+        "scope": "local negative-result evidence; not release or production evidence"
+      }
+    },
+    {
+      "id": "C033",
+      "artifact": "autonomy/hypotheses.json",
+      "sha256": "6448d6ab7197f95d1632305d4cf4f86e0055f087f1ad729c515070b6fb0b0be6",
+      "metric_pointer": "/hypotheses/1/result/fixed_benchmark_relative_improvement",
+      "value": 0.5250204771832324,
+      "allowed_wording": [
+        "The local H005 fixed benchmark improved by 52.5020%, but the preregistered paired holdout rejected the candidate."
+      ],
+      "status": "measured",
+      "tolerance": 1e-12,
+      "provenance": {
+        "command": ".\\scripts\\autonomy\\run_cycle.cmd --mode execute --hypothesis H005-robust-forward-influence",
+        "environment": "2026-07-17 Windows local operator cycle",
+        "scope": "local negative-result evidence; not release or production evidence"
+      }
+    },
+    {
+      "id": "C034",
+      "artifact": "autonomy/hypotheses.json",
+      "sha256": "6448d6ab7197f95d1632305d4cf4f86e0055f087f1ad729c515070b6fb0b0be6",
+      "metric_pointer": "/hypotheses/1/result/matched_active_bytes",
+      "value": 8584,
+      "allowed_wording": [
+        "The local H005 fixed comparison used exactly 8,584 active bytes."
+      ],
+      "status": "measured",
+      "provenance": {
+        "command": ".\\scripts\\autonomy\\run_cycle.cmd --mode execute --hypothesis H005-robust-forward-influence",
+        "environment": "2026-07-17 Windows local operator cycle",
+        "scope": "local negative-result evidence; not release or production evidence"
+      }
+    },
+    {
+      "id": "C035",
+      "artifact": "autonomy/hypotheses.json",
+      "sha256": "6448d6ab7197f95d1632305d4cf4f86e0055f087f1ad729c515070b6fb0b0be6",
+      "metric_pointer": "/hypotheses/1/result/paired_holdout_aggregate_relative_change",
+      "value": 0.0036658671702319927,
+      "allowed_wording": [
+        "The local H005 paired-holdout aggregate objective regressed by 0.3666%."
+      ],
+      "status": "measured",
+      "tolerance": 1e-12,
+      "provenance": {
+        "command": ".\\scripts\\autonomy\\run_cycle.cmd --mode execute --hypothesis H005-robust-forward-influence",
+        "environment": "2026-07-17 Windows local operator cycle",
+        "scope": "local negative-result evidence; not release or production evidence"
+      }
+    },
+    {
+      "id": "C036",
+      "artifact": "autonomy/hypotheses.json",
+      "sha256": "6448d6ab7197f95d1632305d4cf4f86e0055f087f1ad729c515070b6fb0b0be6",
+      "metric_pointer": "/hypotheses/1/result/max_case_relative_change",
+      "value": 0.029176974790262433,
+      "allowed_wording": [
+        "The local H005 worst paired case regressed by 2.9177%, exceeding the preregistered 2% ceiling."
+      ],
+      "status": "measured",
+      "tolerance": 1e-12,
+      "provenance": {
+        "command": ".\\scripts\\autonomy\\run_cycle.cmd --mode execute --hypothesis H005-robust-forward-influence",
+        "environment": "2026-07-17 Windows local operator cycle",
+        "scope": "local negative-result evidence; not release or production evidence"
+      }
+    },
+    {
+      "id": "C037",
+      "artifact": "autonomy/hypotheses.json",
+      "sha256": "6448d6ab7197f95d1632305d4cf4f86e0055f087f1ad729c515070b6fb0b0be6",
+      "metric_pointer": "/hypotheses/1/result/changed_cases",
+      "value": 4,
+      "allowed_wording": [
+        "Four local H005 paired-holdout cases had measurable changes."
+      ],
+      "status": "measured",
+      "provenance": {
+        "command": ".\\scripts\\autonomy\\run_cycle.cmd --mode execute --hypothesis H005-robust-forward-influence",
+        "environment": "2026-07-17 Windows local operator cycle",
+        "scope": "local negative-result evidence; not release or production evidence"
+      }
+    },
+    {
+      "id": "C038",
+      "artifact": "autonomy/hypotheses.json",
+      "sha256": "6448d6ab7197f95d1632305d4cf4f86e0055f087f1ad729c515070b6fb0b0be6",
+      "metric_pointer": "/hypotheses/1/result/required_changed_cases",
+      "value": 2,
+      "allowed_wording": [
+        "The preregistered H005 paired holdout required measurable effects in at least two cases."
+      ],
+      "status": "measured",
+      "provenance": {
+        "command": ".\\scripts\\autonomy\\run_cycle.cmd --mode execute --hypothesis H005-robust-forward-influence",
+        "environment": "2026-07-17 Windows local operator cycle",
+        "scope": "local negative-result evidence; not release or production evidence"
+      }
     }
   ]
 }
