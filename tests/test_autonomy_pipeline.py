@@ -34,6 +34,83 @@ def load_hook_recorder():
     return module
 
 
+def test_hypothesis_backlog_closes_h001_and_h005_without_queuing_a_retry() -> None:
+    runner = load_runner()
+    document, hypotheses = runner.load_hypotheses(ROOT / "autonomy/hypotheses.json")
+    raw_by_id = {item["id"]: item for item in document["hypotheses"]}
+    by_id = {item.identifier: item for item in hypotheses}
+
+    h001 = raw_by_id["H001-forward-influence-routing"]
+    assert h001["status"] == "rejected"
+    assert h001["result"]["decision_contract"] == "paired_holdout_v2"
+    assert h001["result"]["reason"] == "insensitive"
+    assert h001["result"]["changed_cases"] == 0
+
+    pending = [item for item in hypotheses if item.status == "pending"]
+    assert not [item for item in pending if item.evaluator in runner.SUPPORTED_EVALUATORS]
+    h005 = by_id["H005-robust-forward-influence"]
+    raw_h005 = raw_by_id["H005-robust-forward-influence"]
+    assert h005.status == "rejected"
+    assert h005.evaluator in runner.SUPPORTED_EVALUATORS
+    assert h005.allowed_files == ("src/focus_fabric/codecs.py", "tests/")
+    assert h005.holdout_policy.cases == 8
+    assert h005.holdout_policy.min_effect_cases == 2
+    assert any("remain disjoint" in control for control in h005.controls)
+    assert any("forced exact fallback" in control for control in h005.controls)
+    assert raw_h005["result"]["decision_contract"] == "paired_holdout_v2"
+    assert raw_h005["result"]["reason"] == "case_regression"
+    assert raw_h005["result"]["fixed_benchmark_relative_improvement"] == pytest.approx(
+        0.5250204771832324
+    )
+    assert raw_h005["result"]["max_case_relative_change"] == pytest.approx(
+        0.029176974790262433
+    )
+    assert raw_h005["result"]["changed_cases"] == 4
+    assert raw_h005["result"]["promoted"] is False
+
+    default_contract = "H005-robust-forward-influence"
+    assert default_contract in (ROOT / "scripts/autonomy/run_cycle.cmd").read_text(
+        encoding="utf-8"
+    )
+    assert default_contract in (ROOT / "scripts/autonomy/run_cycle.ps1").read_text(
+        encoding="utf-8"
+    )
+    assert default_contract in (ROOT / "Makefile").read_text(encoding="utf-8")
+    autonomy_doc = (ROOT / "docs/CODEX_AUTONOMY.md").read_text(encoding="utf-8")
+    assert "There is currently no pending live-executable hypothesis" in autonomy_doc
+    assert "The post-hoc eight-case paired holdout rejected that candidate" in autonomy_doc
+    assert "preregistered `min_effect_cases`" in autonomy_doc
+    assert "applying the H001 primary-metric contract" not in autonomy_doc
+
+
+def test_h005_public_metrics_are_claim_ledger_bound() -> None:
+    document = json.loads((ROOT / "docs/CLAIMS_LEDGER.json").read_text(encoding="utf-8"))
+    h005_claims = {
+        claim["metric_pointer"]: claim
+        for claim in document["claims"]
+        if claim["artifact"] == "autonomy/hypotheses.json"
+    }
+    required_pointers = {
+        "/hypotheses/1/result/fixed_benchmark_baseline_metric",
+        "/hypotheses/1/result/fixed_benchmark_candidate_metric",
+        "/hypotheses/1/result/fixed_benchmark_relative_improvement",
+        "/hypotheses/1/result/matched_active_bytes",
+        "/hypotheses/1/result/paired_holdout_aggregate_relative_change",
+        "/hypotheses/1/result/max_case_relative_change",
+        "/hypotheses/1/result/changed_cases",
+        "/hypotheses/1/result/required_changed_cases",
+    }
+    assert required_pointers <= h005_claims.keys()
+    for pointer in required_pointers:
+        claim = h005_claims[pointer]
+        assert claim["sha256"]
+        assert claim["allowed_wording"]
+        assert claim["provenance"]["command"].endswith(
+            "--hypothesis H005-robust-forward-influence"
+        )
+        assert "not release" in claim["provenance"]["scope"]
+
+
 def write_subagent_session(
     path: Path,
     *,

@@ -2,7 +2,7 @@
 param(
     [ValidateSet("preflight", "dry-run", "execute")]
     [string]$Mode = "preflight",
-    [string]$Hypothesis = "H001-forward-influence-routing",
+    [string]$Hypothesis = "H005-robust-forward-influence",
     [string]$Codex = "codex",
     [string]$Output,
     [switch]$AutoPromote

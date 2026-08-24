@@ -17,19 +17,21 @@ The safe default is:
 
 ## Current executable scope
 
-`H001-forward-influence-routing` is the only live-executable hypothesis. Its promotion contract is explicit:
+There is currently no pending live-executable hypothesis. `H005-robust-forward-influence` is closed as `rejected`: it tested residual-token ranking that used fitting queries only and combined upper-tail value-output influence with token-removal log-normalizer influence. Its promotion contract required:
 
 - primary metric: in-distribution `output_nmse`;
 - at least 5% relative improvement;
 - exactly matched Fabric active bytes;
+- fitting, representation selection, conformal calibration, and final evaluation remain disjoint;
+- memory-matched baselines and forced exact fallback checks remain valid;
 - no teacher-forced token-agreement regression;
 - free-running sequence agreement remains true;
 - repeated compaction produces zero invalid codec outputs;
-- randomized holdout safety passes;
-- the paired randomized holdout has a measurable effect in at least one case;
+- randomized holdout safety passes across eight fresh paired cases;
+- the paired randomized holdout has a measurable effect in at least two cases;
 - neither the aggregate nor any paired case exceeds its preregistered 2% regression bound.
 
-H002-H004 remain useful preregistrations, but preflight blocks live execution until each has a dedicated evaluator. They are not silently judged with H001's metric.
+H001 is closed as `rejected`: its fixed benchmark improved, but the version-2 paired holdout found no measurable effect. H005 is also closed: its fixed benchmark improved, but one fresh paired case exceeded the preregistered per-case regression ceiling. H002-H004 remain useful preregistrations, but preflight blocks live execution until each has a dedicated evaluator. They are not silently judged with H005's metric. A new experiment requires a new identifier and preregistration; H001 and H005 must not be retried under their old contracts.
 
 ## Why the runner bootstraps Codex explicitly
 
@@ -60,26 +62,26 @@ The last-message JSON and raw JSONL stream are stored below ignored `autonomy/st
 
 ## Windows commands
 
-Run from the repository root in PowerShell:
+There is no runnable live hypothesis at this revision. The commands below are a template for a newly preregistered, pending hypothesis; replace `HXXX-new-hypothesis` only after its evaluator, controls, falsifier, and holdout policy are committed:
 
 ```powershell
 # 1. Verify CLI version, login, model catalog, venv, Git state, profiles, and evaluator.
-.\scripts\autonomy\run_cycle.cmd --mode preflight --hypothesis H001-forward-influence-routing
+.\scripts\autonomy\run_cycle.cmd --mode preflight --hypothesis HXXX-new-hypothesis
 
 # 2. Render the exact isolated plan without invoking an agent.
-.\scripts\autonomy\run_cycle.cmd --mode dry-run --hypothesis H001-forward-influence-routing
+.\scripts\autonomy\run_cycle.cmd --mode dry-run --hypothesis HXXX-new-hypothesis
 
-# 3. Run H001 once in a separate worktree. No commit or merge is made.
-.\scripts\autonomy\run_cycle.cmd --mode execute --hypothesis H001-forward-influence-routing
+# 3. Run the new hypothesis once in a separate worktree. No commit or merge is made.
+.\scripts\autonomy\run_cycle.cmd --mode execute --hypothesis HXXX-new-hypothesis
 
 # 4. Optional: permit commit + ff-only merge only after every gate passes.
-.\scripts\autonomy\run_cycle.cmd --mode execute --hypothesis H001-forward-influence-routing --auto-promote
+.\scripts\autonomy\run_cycle.cmd --mode execute --hypothesis HXXX-new-hypothesis --auto-promote
 ```
 
 If preflight reports that Codex is not authenticated for the current Windows user, run the current Codex CLI's device login once, then repeat preflight:
 
 ```powershell
-$Preflight = .\scripts\autonomy\run_cycle.cmd --mode preflight --hypothesis H001-forward-influence-routing | ConvertFrom-Json
+$Preflight = .\scripts\autonomy\run_cycle.cmd --mode preflight --hypothesis HXXX-new-hypothesis | ConvertFrom-Json
 $Codex = $Preflight.codex.path
 & $Codex login --device-auth
 ```
@@ -87,7 +89,7 @@ $Codex = $Preflight.codex.path
 This deliberately uses the executable path resolved by preflight; a stale or broken
 PATH shim is not used.
 
-The `.cmd` wrapper works under PowerShell's default script policy and always runs `.venv\Scripts\python.exe`. The outer runner makes that same interpreter the inner Codex shell's default, pins `PYTHONPATH` to the candidate worktree's `src`, and disables package-index access. This prevents accidental global-Python fallback or root-checkout imports; explicitly launching another interpreter remains out of contract rather than technically impossible. H001 also requires an authorized local `checkpoints/focus-native-small/model.safetensors`: preflight requires the documented SHA-256, exposes only its parent path as `FOCUS_CHECKPOINT`, and never copies the excluded weight into the Git worktree. `run_cycle.ps1` is also provided for environments that permit PowerShell scripts.
+The `.cmd` wrapper works under PowerShell's default script policy and always runs `.venv\Scripts\python.exe`. The outer runner makes that same interpreter the inner Codex shell's default, pins `PYTHONPATH` to the candidate worktree's `src`, and disables package-index access. This prevents accidental global-Python fallback or root-checkout imports; explicitly launching another interpreter remains out of contract rather than technically impossible. The live evaluator also requires an authorized local `checkpoints/focus-native-small/model.safetensors`: preflight requires the documented SHA-256, exposes only its parent path as `FOCUS_CHECKPOINT`, and never copies the excluded weight into the Git worktree. `run_cycle.ps1` is also provided for environments that permit PowerShell scripts.
 
 Equivalent Make targets are `autonomy-preflight`, `autonomy-dry-run`, and `autonomy-execute` when GNU Make is available.
 
@@ -99,7 +101,7 @@ Equivalent Make targets are `autonomy-preflight`, `autonomy-dry-run`, and `auton
 4. **Agent run** injects the checked-in default and specialist role contracts, the project venv on `PATH`, its absolute path as `FOCUS_PYTHON`, and only the candidate `src` on `PYTHONPATH`. The prompt supplies platform-neutral Python gate commands; GNU Make is optional, and package installation is forbidden. The agent is forbidden to commit or alter Git history. After Codex exits, the outer runner binds the CLI's `thread.started` id to newly created host session records and requires a completed runtime record for every role and configured model.
 5. **Validation** checks the final JSON schema/status, its hash, exact agreement between self-reported and Git-observed changes, history immutability, and exact file/directory boundaries. The same scope check runs again after gates and evidence generation.
 6. **Trusted gates** load `autonomy/gates.json` and the original test suite from the root checkout, while importing candidate source. Python commands are pinned to the project interpreter and receive a credential-free environment. The CPU evidence gate receives the already verified root checkpoint explicitly; no ignored weight is inferred from the candidate worktree. Plotting is fixed to the headless `Agg` backend. After Codex and after every host-side candidate process, the runner verifies the root HEAD, status, baseline digest, local-checkpoint digest, and byte-level digest of every tracked root file before continuing.
-7. **Holdout and decision** compare root and candidate on the same seed generated only after the agent run. The version-2 artifact binds schema, seed, case count, per-case identity, per-case objective, and aggregate objective. Acceptance requires both safety flags, aggregate and per-case non-regression, and a preregistered minimum effect in at least one paired case before applying the H001 primary-metric contract. A candidate that changes only the public benchmark while leaving the randomized holdout numerically insensitive is rejected.
+7. **Holdout and decision** compare root and candidate on the same seed generated only after the agent run. The version-2 artifact binds schema, seed, case count, per-case identity, per-case objective, and aggregate objective. Acceptance requires both safety flags, aggregate and per-case non-regression, and a measurable effect in at least the selected hypothesis's preregistered `min_effect_cases` before applying that hypothesis's primary-metric contract. A candidate that changes only the public benchmark while leaving the randomized holdout numerically insensitive is rejected.
 8. **Retention** leaves the branch and worktree intact for human inspection. With no `--auto-promote`, even an accepted candidate stays uncommitted. Automatic promotion is also blocked if an existing tracked test was changed or deleted; new tests may be promoted only with the candidate implementation. When promotion is explicitly enabled, the runner fixes the staged Git tree before commit, disables repository hooks with a fresh random nonexistent hooks path for each Git operation, verifies the commit's single parent, tree, and exact diff paths, and merges that verified commit hash rather than a mutable branch name. The merged root HEAD, clean status, and tracked-file byte digest must then match the validated candidate.
 
 Root ledger and run reports are written to ignored `autonomy/state/` and `results/autonomy_runs/`, so one run does not make the next preflight dirty.
@@ -109,6 +111,16 @@ Root ledger and run reports are written to ignored `autonomy/state/` and `result
 The Windows cycle started at `2026-07-16T19:48:47Z` completed all six required specialist roles with the observed `gpt-5.6-luna` runtime, OpenAI provider, and terminal completion records. Candidate gates reported 54 passed / 2 skipped; trusted-root tests reported 55 passed; claim validation covered 30 claims; drift and the then-current randomized holdout passed. Automatic promotion was not requested, so no candidate commit, merge, push, tag, or release occurred.
 
 That run is retained as an operational validation and a negative scientific result, not as new release evidence. Its version-1 decision called the candidate accepted because the fixed primary benchmark improved at matched bytes. Independent review found that the added test exercised forced exact fallback rather than the changed approximate routing, while the four paired holdout objectives changed by only `4.2004866e-10` in aggregate and by at most `1.7293130e-9` per case. Re-evaluation under the now-preregistered version-2 paired policy reports `effect_detected=false`, `changed_cases=0`, and rejection reason `insensitive`. The uncommitted candidate remains isolated for audit and is not eligible for promotion under the current contract.
+
+`autonomy/hypotheses.json` therefore records H001 as `rejected`. H005 was a separate preregistration: it tested upper-tail output influence plus token-removal log-normalizer influence using fitting queries only, and strengthened the fresh paired holdout to eight cases with measurable effects required in at least two.
+
+The H005 Windows cycle started at `2026-07-17T15:48:14Z` and completed all six required specialist roles with observed `gpt-5.6-luna` runtimes. Candidate gates reported 111 passed / 3 skipped; trusted-root tests reported 107 passed / 1 skipped; syntax, claim validation, drift, forced exact fallback, and invalid-output checks passed. The fixed benchmark improved in-distribution output NMSE from `5.1179438742e-05` to `2.4309185392e-05` (52.5020%) at exactly 8,584 active bytes.
+
+The post-hoc eight-case paired holdout rejected that candidate. Aggregate objective regressed by 0.3666%, and the worst paired case regressed by 2.9177%, exceeding the preregistered 2% per-case ceiling. Four cases had measurable changes, satisfying the minimum-effect count, and both baseline and candidate safety flags passed; the sole rejection reason was `case_regression`. No commit, merge, push, tag, or release occurred, and the rejected candidate remains isolated for audit. These public quantitative statements are bound to `autonomy/hypotheses.json` through claims `C031`–`C038` in `docs/CLAIMS_LEDGER.json`.
+
+Independent code review found an additional reason not to salvage that implementation: clamping a nearly-one attention probability before applying its token-removal identity can severely understate removal influence for a finite multi-token saturated trace. The candidate's singleton finite-value test did not cover that case, and its new compaction/fallback assertions did not force the changed Hybrid route. Any future experiment must use a new mechanism and fresh holdout rather than tuning or retrying H005.
+
+A later H001 execution attempt on `2026-07-17` stopped before candidate implementation because the selected root model reported capacity exhaustion. It produced no candidate code, benchmark, or holdout and did not reopen or change the H001 scientific decision. The failed worktree and parent report remain local for operational audit.
 
 The detailed parent report remains local and ignored by design. The public repository continues to expose only evidence that is deliberately committed; local session identifiers and absolute host paths are not publication evidence.
 

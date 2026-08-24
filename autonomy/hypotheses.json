@@ -3,7 +3,7 @@
   "hypotheses": [
     {
       "id": "H001-forward-influence-routing",
-      "status": "pending",
+      "status": "rejected",
       "title": "Forward-influence routing improves the committed FOCUS-Fabric baseline at matched active bytes",
       "rationale": "Test whether a forward-influence routing change reduces in-distribution output NMSE without changing active bytes or weakening the declared token-safety checks.",
       "controls": ["committed FOCUS-Fabric baseline under the identical benchmark configuration"],
@@ -18,7 +18,57 @@
         "min_effect_relative": 1e-6,
         "min_effect_cases": 1
       },
-      "allowed_files": ["src/focus_fabric/codecs.py", "src/focus_fabric/controller.py", "tests/"]
+      "allowed_files": ["src/focus_fabric/codecs.py", "src/focus_fabric/controller.py", "tests/"],
+      "result": {
+        "decision_contract": "paired_holdout_v2",
+        "reason": "insensitive",
+        "fixed_benchmark_relative_improvement": 0.5250206548902812,
+        "paired_holdout_aggregate_relative_change": 4.200486611443741e-10,
+        "max_case_effect": 1.729313e-9,
+        "changed_cases": 0,
+        "promoted": false,
+        "evidence": "docs/CODEX_AUTONOMY.md#latest-local-validation"
+      }
+    },
+    {
+      "id": "H005-robust-forward-influence",
+      "status": "rejected",
+      "title": "Split-robust forward-influence scoring improves hybrid residual selection at matched active bytes",
+      "rationale": "Test whether ranking exact residual tokens from fitting queries with upper-tail value-output influence plus token-removal log-normalizer influence, instead of changing only max-versus-mean aggregation, reduces in-distribution output NMSE on unseen queries without changing exact slots or active bytes.",
+      "controls": [
+        "committed HybridResidualCodec max output-influence plus peak-attention and leverage score",
+        "committed FOCUS-Fabric baseline under the identical benchmark configuration",
+        "fit, representation-selection, conformal-calibration, and final-test query sets remain disjoint; residual ranking uses the fit split only",
+        "memory-matched baselines and forced exact fallback remain required safety controls"
+      ],
+      "primary_metric": "synthetic.in_distribution.output_nmse",
+      "evaluator": "fabric_benchmark_v1",
+      "disconfirming_condition": "No >=5% objective improvement at matched active bytes, any token-agreement regression, any forced exact fallback error, any invalid compaction output, any paired holdout case above the 2% regression bound, or measurable effect in fewer than two fresh paired holdout cases.",
+      "holdout_policy": {
+        "cases": 8,
+        "max_aggregate_regression": 0.02,
+        "max_case_regression": 0.02,
+        "min_effect_absolute": 1e-8,
+        "min_effect_relative": 1e-6,
+        "min_effect_cases": 2
+      },
+      "allowed_files": ["src/focus_fabric/codecs.py", "tests/"],
+      "result": {
+        "decision_contract": "paired_holdout_v2",
+        "reason": "case_regression",
+        "fixed_benchmark_baseline_metric": 5.1179438742110506e-5,
+        "fixed_benchmark_candidate_metric": 2.4309185391757637e-5,
+        "fixed_benchmark_relative_improvement": 0.5250204771832324,
+        "matched_active_bytes": 8584,
+        "paired_holdout_aggregate_relative_change": 0.0036658671702319927,
+        "max_case_relative_change": 0.029176974790262433,
+        "changed_cases": 4,
+        "required_changed_cases": 2,
+        "baseline_safety_passed": true,
+        "candidate_safety_passed": true,
+        "promoted": false,
+        "evidence": "docs/CODEX_AUTONOMY.md#latest-local-validation"
+      }
     },
     {
       "id": "H002-sleep-consolidation",
